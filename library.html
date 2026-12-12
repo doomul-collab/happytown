@@ -36,6 +36,14 @@ main { max-width:900px; margin:0 auto; padding:40px 20px 60px; }
 
 .soon { text-align:center; background:white; border:2px dashed #9bb8c9; border-radius:12px; padding:22px; color:#555; font-size:16px; line-height:1.7; }
 
+.filter { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:0 0 8px; }
+.filter button { font-size:17px; font-weight:bold; padding:10px 18px; border-radius:24px; border:2px solid #005b88; background:white; color:#005b88; cursor:pointer; }
+.filter button[aria-pressed="true"] { background:#005b88; color:white; }
+.filter button:focus-visible { outline:3px solid #ffb300; outline-offset:3px; }
+.count { text-align:center; color:#555; margin:0 0 20px; font-size:15px; }
+.no { display:inline-block; font-size:15px; background:#e6f0f6; color:#004766; border-radius:6px; padding:2px 8px; vertical-align:middle; margin-right:4px; }
+.genre { display:inline-block; font-size:13px; font-weight:bold; background:#fff3d6; color:#7a5200; border-radius:4px; padding:1px 7px; margin-right:4px; }
+
 footer { background:#004766; color:white; text-align:center; padding:26px 15px; font-size:14px; line-height:1.7; }
 
 @media (max-width:600px){
@@ -68,16 +76,24 @@ footer { background:#004766; color:white; text-align:center; padding:26px 15px; 
     읽던 곳은 기기에 기억되어 다음에 이어 들을 수 있습니다.
   </p>
 
+  <div class="filter" role="group" aria-label="장르 고르기">
+    <button type="button" aria-pressed="true" data-g="전체">전체</button>
+    <button type="button" aria-pressed="false" data-g="소설">소설</button>
+    <button type="button" aria-pressed="false" data-g="동화">동화</button>
+    <button type="button" aria-pressed="false" data-g="건강·자료집">건강·자료집</button>
+  </div>
+  <p id="count" class="count" role="status"></p>
+
   <!-- ===== 책 한 권 = article 한 개. 새 책은 아래 블록을 복사해서 추가하세요. ===== -->
-  <article class="book" aria-labelledby="b-woodball">
+  <article class="book" data-genre="소설" aria-labelledby="b-woodball">
     <div class="cover" aria-hidden="true">
       <div class="c-title">나무공<br>하나</div>
       <div class="c-ball"></div>
       <div class="c-author">신경호 장편소설</div>
     </div>
     <div class="info">
-      <h2 id="b-woodball">나무공 하나</h2>
-      <p class="meta">신경호 지음 · 소설 · 추천사, 13개 장, 작가의 말</p>
+      <h2 id="b-woodball"><span class="no">001</span> 나무공 하나</h2>
+      <p class="meta"><span class="genre">소설</span> 신경호 지음 · 추천사, 13개 장, 작가의 말</p>
 
       <h3>책 소개</h3>
       <p>
@@ -94,20 +110,20 @@ footer { background:#004766; color:white; text-align:center; padding:26px 15px; 
         지금은 한의원 현장에서 안마사로 일하고 있습니다.
       </p>
 
-      <a class="listen" href="woodball.html" aria-label="나무공 하나 듣기">▶ 듣기</a>
+      <a class="listen" href="woodball.html" aria-label="001번 나무공 하나 듣기">▶ 듣기</a>
     </div>
   </article>
   <!-- ===== 책 블록 끝 ===== -->
 
-  <article class="book" aria-labelledby="b-riber">
+  <article class="book" data-genre="동화" aria-labelledby="b-riber">
     <div class="cover" aria-hidden="true" style="background:linear-gradient(160deg,#2f6fa3,#16406a)">
       <div class="c-title">리버</div>
       <div class="c-ball" style="background:radial-gradient(circle at 35% 35%,#ffe08a,#d9a430)"></div>
       <div class="c-author">신경호 창작동화</div>
     </div>
     <div class="info">
-      <h2 id="b-riber">리버</h2>
-      <p class="meta">신경호 지음 · 창작동화 · 11개 장, 부록, 작가의 말</p>
+      <h2 id="b-riber"><span class="no">002</span> 리버</h2>
+      <p class="meta"><span class="genre">동화</span> 신경호 지음 · 11개 장, 부록, 작가의 말</p>
 
       <h3>책 소개</h3>
       <p>
@@ -123,7 +139,33 @@ footer { background:#004766; color:white; text-align:center; padding:26px 15px; 
         이 동화의 출발점이 되었습니다. 딸을 위해 동화를 쓰기 시작했고, 「리버」는 2010년에 처음 책으로 나왔습니다.
       </p>
 
-      <a class="listen" href="riber.html" aria-label="리버 듣기">▶ 듣기</a>
+      <a class="listen" href="riber.html" aria-label="002번 리버 듣기">▶ 듣기</a>
+    </div>
+  </article>
+
+  <article class="book" data-genre="건강·자료집" aria-labelledby="b-muscle">
+    <div class="cover" aria-hidden="true" style="background:linear-gradient(160deg,#2e8b57,#1b5436)">
+      <div class="c-title" style="font-size:18px">평생 건강을<br>위한<br>근육 운동</div>
+      <div class="c-author">함께행복한동네 자료집</div>
+    </div>
+    <div class="info">
+      <h2 id="b-muscle"><span class="no">003</span> 평생 건강을 위한 근육 운동</h2>
+      <p class="meta"><span class="genre">건강·자료집</span> 함께행복한동네 엮음 · 4개 장, 14개 구간</p>
+
+      <h3>책 소개</h3>
+      <p>
+        근감소, 허약, 낙상, 보행 장애, 요실금 등 나이 들며 생기는 다섯 가지 문제를 근육 운동으로 막고 줄이는 방법을 모았습니다.
+        어르신이 혼자 따라 하는 하루 10분 운동, 증상별 1·2단계 운동, 누워 지내는 분을 위한 베이비 스텝 7단계를 담았고,
+        마지막 장에는 안마사가 현장에서 쓰는 이학검사법을 정리했습니다. 사진과 그림은 음성으로 전달되지 않습니다.
+      </p>
+
+      <h3>엮은이 소개</h3>
+      <p>
+        사회적협동조합 함께행복한동네(전영미, 신경호, 남권우, 이명준). 조합의 첫 프로젝트로,
+        2021년 예비 사회적기업 창업가 육성사업 지원을 받아 만들었습니다.
+      </p>
+
+      <a class="listen" href="muscle.html" aria-label="003번 평생 건강을 위한 근육 운동 듣기">▶ 듣기</a>
     </div>
   </article>
 
@@ -139,5 +181,18 @@ footer { background:#004766; color:white; text-align:center; padding:26px 15px; 
   </div>
   <div>전화: 031-572-7579</div>
 </footer>
+<script>
+(function(){
+  var btns=document.querySelectorAll('.filter button'), books=document.querySelectorAll('.book'), cnt=document.getElementById('count');
+  function show(g){
+    var n=0;
+    books.forEach(function(b){ var on=(g==='전체'||b.dataset.genre===g); b.hidden=!on; if(on) n++; });
+    btns.forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.g===g?'true':'false'); });
+    cnt.textContent=(g==='전체'?'전체':g)+' '+n+'권';
+  }
+  btns.forEach(function(x){ x.addEventListener('click',function(){ show(x.dataset.g); }); });
+  show('전체');
+})();
+</script>
 </body>
 </html>
