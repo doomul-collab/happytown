@@ -2,7 +2,8 @@
    사용법: <div id="notice-list"></div>
           <script src="js/notices.js"></script>  */
 (function () {
-  const DATA_URL = 'data/notices.json';
+  const DATA_URL = '/api/notices';
+  const FALLBACK_URL = 'data/notices.json';
   const TYPES = ['전체', '공지', '소식', '자료'];
   const box = document.getElementById('notice-list');
   if (!box) return;
@@ -89,8 +90,10 @@
     });
   }
 
-  fetch(DATA_URL + '?v=' + Date.now())
-    .then(r => (r.ok ? r.json() : []))
+  fetch(DATA_URL)
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => { if (!Array.isArray(d)) throw 0; return d; })
+    .catch(() => fetch(FALLBACK_URL + '?v=' + Date.now()).then(r => (r.ok ? r.json() : [])))
     .then(list => {
       all = list.slice().sort((a, b) =>
         ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || String(b.date).localeCompare(String(a.date)) || (b.id - a.id));
