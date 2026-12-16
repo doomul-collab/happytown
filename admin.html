@@ -66,15 +66,21 @@
     <div id="loginMsg" class="msg" role="status" aria-live="assertive"></div>
   </section>
 
-  <!-- 2. 제휴문의함 -->
+  <!-- 2. 문의·신청함 -->
   <section id="inqBox" class="hidden" aria-labelledby="inqTitle">
-    <h2 id="inqTitle">제휴문의함</h2>
-    <p class="hint">홈페이지 '제휴문의'로 들어온 문의입니다. 메일 알림(Formspree)은 예전처럼 따로 옵니다.</p>
+    <h2 id="inqTitle">문의·신청함</h2>
+    <p class="hint">홈페이지 '문의·신청'으로 들어온 제휴문의, 교육신청, 출판신청입니다. 메일 알림(Formspree)은 예전처럼 따로 옵니다.</p>
     <div class="tabs" role="group" aria-label="문의 상태 고르기">
       <button type="button" class="small" data-f="new" aria-pressed="true">새 문의</button>
       <button type="button" class="small" data-f="done" aria-pressed="false">답변 완료</button>
       <button type="button" class="small" data-f="archive" aria-pressed="false">보관</button>
       <button type="button" class="small" data-f="all" aria-pressed="false">전체</button>
+    </div>
+    <div class="row" style="margin:6px 0">
+      <label for="kindFilter" style="margin:0">종류</label>
+      <select id="kindFilter" style="width:auto">
+        <option value="all">모든 종류</option><option>제휴문의</option><option>교육신청</option><option>출판신청</option>
+      </select>
     </div>
     <p id="inqCount" class="hint" role="status" aria-live="polite"></p>
     <div id="inqList"></div>
@@ -249,21 +255,22 @@ $('saveBtn').onclick = async () => {
 };
 $('cancelBtn').onclick = () => { resetForm(); $('title').focus(); };
 
-// ===== 제휴문의함 =====
-let inquiries = [], inqFilter = 'new';
+// ===== 문의·신청함 =====
+let inquiries = [], inqFilter = 'new', kindFilter = 'all';
 const ST = { new:'새 문의', done:'답변 완료', archive:'보관' };
 function fmtTime(iso){ try { return new Date(iso).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}); } catch(e){ return iso; } }
 function renderInq(){
   const nNew = inquiries.filter(x => x.status === 'new').length;
-  $('inqTitle').textContent = '제휴문의함' + (nNew ? ` (새 문의 ${nNew}건)` : '');
-  const shown = inquiries.filter(x => inqFilter === 'all' || x.status === inqFilter);
+  $('inqTitle').textContent = '문의·신청함' + (nNew ? ` (새 문의 ${nNew}건)` : '');
+  const kindOf = x => x.kind || '제휴문의';
+  const shown = inquiries.filter(x => (inqFilter === 'all' || x.status === inqFilter) && (kindFilter === 'all' || kindOf(x) === kindFilter));
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === inqFilter ? 'true' : 'false'));
-  $('inqCount').textContent = (inqFilter === 'all' ? '전체' : ST[inqFilter]) + ' ' + shown.length + '건';
+  $('inqCount').textContent = (kindFilter === 'all' ? '' : kindFilter + ' 중 ') + (inqFilter === 'all' ? '전체' : ST[inqFilter]) + ' ' + shown.length + '건';
   $('inqList').innerHTML = shown.length ? shown.map(q => {
-    const subj = encodeURIComponent('[함께행복한동네] 제휴문의 답변드립니다');
+    const subj = encodeURIComponent(`[함께행복한동네] ${kindOf(q)} 답변드립니다`);
     const quote = encodeURIComponent(`\n\n\n----- ${fmtTime(q.at)} 보내신 문의 -----\n${q.content}`);
     return `<article class="inq ${q.status === 'new' ? 'new' : ''}" aria-labelledby="iq${q.id}">
-      <h3 id="iq${q.id}">[${ST[q.status]}] ${escapeHtml(q.org || '기관 미기재')} / ${escapeHtml(q.name)}</h3>
+      <h3 id="iq${q.id}">[${ST[q.status]}] [${kindOf(q)}] ${escapeHtml(q.org || '기관 미기재')} / ${escapeHtml(q.name)}</h3>
       <div class="hint">${fmtTime(q.at)}</div>
       <dl>
         <dt>이메일</dt><dd>${escapeHtml(q.email)}</dd>
@@ -301,6 +308,7 @@ async function delInq(id){
   catch(e){ showMsg($('inqMsg'), e.message, false); }
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { inqFilter = b.dataset.f; renderInq(); });
+$('kindFilter').onchange = () => { kindFilter = $('kindFilter').value; renderInq(); };
 
 async function login(pw, silent) {
   KEY = pw;

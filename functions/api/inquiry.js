@@ -1,4 +1,4 @@
-// 홈페이지 제휴문의 저장: POST /api/inquiry (누구나 호출, 관리자 페이지 '제휴문의함'에서 확인)
+// 홈페이지 문의·신청 저장: POST /api/inquiry (누구나 호출, 관리자 페이지 '문의·신청함'에서 확인)
 // - Formspree 메일 알림은 그대로 두고, 같은 내용을 여기에도 저장합니다.
 // - 스팸 방지: 숨은 칸(website)이 채워지면 저장하지 않고, 같은 곳에서 1시간에 5건까지만 받습니다.
 const ALLOWED = ['https://schhd.com', 'https://www.schhd.com', 'https://happytown-8w0.pages.dev'];
@@ -43,6 +43,7 @@ export async function onRequestPost({ request, env }) {
   const item = {
     id: Date.now() * 1000 + Math.floor(Math.random() * 1000),
     at: new Date().toISOString(),
+    kind: ['제휴문의','교육신청','출판신청'].includes(b.kind) ? b.kind : '제휴문의',
     name, org: clip(b.org, 100), phone: clip(b.phone, 40), email, content,
     status: 'new', memo: ''
   };
