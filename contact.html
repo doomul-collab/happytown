@@ -96,8 +96,7 @@ footer {
     아래 양식을 작성해 주시면 확인 후 연락드리겠습니다.
   </p>
 
-  <form action="https://formspree.io/f/xdannlqk" method="POST"
-        onsubmit="composeMessage()">
+  <form id="contactForm" action="https://formspree.io/f/xdannlqk" method="POST">
 
     <!-- 제목 설정 -->
     <input type="hidden" name="_subject" id="subject">
@@ -125,7 +124,13 @@ footer {
       <textarea id="content" rows="6" required></textarea>
     </label>
 
-    <button type="submit">문의 보내기</button>
+    <!-- 로봇 방지용 숨은 칸: 사람은 비워 둡니다 -->
+    <div style="position:absolute;left:-9999px" aria-hidden="true">
+      <label>웹사이트 <input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <button type="submit" id="sendBtn">문의 보내기</button>
+    <p id="sendMsg" role="status" aria-live="polite"></p>
   </form>
 </div>
 
@@ -155,6 +160,36 @@ function composeMessage(){
 문의 내용:
 ${content}`;
 }
+
+// 1) 조합 서버(관리자 페이지 '제휴문의함')에 먼저 저장하고
+// 2) 예전처럼 Formspree로 보내 메일 알림을 받습니다. 저장이 늦거나 실패해도 Formspree 전송은 계속합니다.
+(function(){
+  const form = document.getElementById('contactForm');
+  const ENDPOINTS = ['/api/inquiry', 'https://happytown-8w0.pages.dev/api/inquiry'];
+  function post(url, data){
+    return fetch(url, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data) })
+      .then(r => { if (!r.ok && r.status !== 429) throw new Error(r.status); return r; });
+  }
+  function save(data){
+    return post(ENDPOINTS[0], data).catch(() => post(ENDPOINTS[1], data));
+  }
+  let sending = false;
+  form.addEventListener('submit', function(ev){
+    if (sending) return;              // 두 번째 submit은 Formspree로 그대로 보냄
+    ev.preventDefault();
+    if (!form.reportValidity()) return;
+    composeMessage();
+    const v = id => document.getElementById(id).value;
+    const data = { name:v('name'), org:v('org'), phone:v('phone'), email:v('email'), content:v('content'), website:v('website') };
+    document.getElementById('sendBtn').disabled = true;
+    document.getElementById('sendMsg').textContent = '문의를 보내는 중입니다…';
+    const timeout = new Promise(res => setTimeout(res, 4000));
+    Promise.race([save(data).catch(()=>{}), timeout]).finally(function(){
+      sending = true;
+      form.submit();
+    });
+  });
+})();
 </script>
 
 </body>

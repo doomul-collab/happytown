@@ -20,6 +20,24 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, notices: sortNotices(await readNotices(env, request)) });
     }
 
+    if (a === 'inquiries') {
+      const list = JSON.parse((await env.SCHHD_KV.get('inquiries')) || '[]');
+      return json({ ok: true, inquiries: list });
+    }
+
+    if (a === 'inquiryUpdate' || a === 'inquiryDelete') {
+      const list = JSON.parse((await env.SCHHD_KV.get('inquiries')) || '[]');
+      const i = list.findIndex((x) => x.id === body.id);
+      if (i < 0) return json({ ok: false, error: '문의를 찾을 수 없습니다.' });
+      if (a === 'inquiryDelete') list.splice(i, 1);
+      else {
+        if (['new', 'done', 'archive'].includes(body.status)) list[i].status = body.status;
+        if (typeof body.memo === 'string') list[i].memo = body.memo.slice(0, 3000);
+      }
+      await env.SCHHD_KV.put('inquiries', JSON.stringify(list));
+      return json({ ok: true, inquiries: list });
+    }
+
     if (a === 'upload') {
       // { name, type, data: base64 }
       const name = String(body.name || 'file').slice(0, 120);
