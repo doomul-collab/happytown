@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>책 소개 - 행복한동네 전자도서관</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/library.css">
+</head>
+<body>
+<a class="skip" href="#main">책 소개로 바로 가기</a>
+<header>
+  <p style="margin:0;font-size:16px">행복한동네 전자도서관</p>
+</header>
+<nav aria-label="주요 메뉴">
+  <a href="index.html">홈</a>
+  <a href="intro.html">조합소개</a>
+  <a href="business.html">사업소개</a>
+  <a href="library.html" aria-current="page">전자도서관</a>
+  <a href="news.html">소식·자료실</a>
+  <a href="contact.html">제휴문의</a>
+</nav>
+
+<main id="main" tabindex="-1">
+  <a class="back" href="library.html">← 전자도서관 목록으로</a>
+  <article id="detail" class="detail" aria-live="polite"><p>책 정보를 불러오는 중입니다…</p></article>
+</main>
+<footer>
+  <div>© 2025 사회적협동조합 함께행복한동네</div>
+  <div>
+    주소: 경기도 남양주시 덕송3로 30, 별가람1-2단지 1202동 1층<br>
+    (남양주시 사회적경제창업지원센터 씨-3호, 별내동)
+  </div>
+  <div>전화: 031-572-7579</div>
+</footer>
+
+<script>
+(function(){
+  var box=document.getElementById('detail');
+  var id=new URLSearchParams(location.search).get('id');
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  fetch('data/books.json').then(function(r){return r.json();}).then(function(all){
+    var b=all.find(function(x){return x.id===id;});
+    if(!b){box.innerHTML='<p>책을 찾을 수 없습니다. <a href="library.html">목록으로 돌아가기</a></p>';return;}
+    document.title=b.title+' - 행복한동네 전자도서관';
+    var infoTitle=b.status==='연재'?'연재 정보':(b.status==='출간'?'출간 정보':(b.status==='수상작'?'수상·출간 정보':'자료집 정보'));
+    var html='<div class="top"><div class="cover" aria-hidden="true" style="background:linear-gradient(160deg,'+b.color[0]+','+b.color[1]+')"><div class="t">'+esc(b.title)+'</div><div class="a">'+esc(b.author)+'</div></div>'+
+      '<div><h1>'+esc(b.title)+'</h1>'+
+      '<p class="by">도서번호 '+b.no+' · '+esc(b.author)+(b.author.indexOf('엮음')<0?' 지음':'')+' · '+esc(b.genre)+'</p>'+
+      '<p>'+esc(b.oneLine)+'</p>'+
+      '<a class="listen" href="'+b.reader+'">▶ 책 읽기</a></div></div>'+
+      '<h2>'+infoTitle+'</h2><dl class="info">'+b.info.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>'+
+      (b.links.length?'<ul class="buy">'+b.links.map(function(l){var ext=/^https?:/.test(l[1]);return '<li><a href="'+esc(l[1])+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(l[0])+(ext?' (새 창)':'')+'</a></li>';}).join('')+'</ul>':'')+
+      '<h2>책 소개</h2><p>'+esc(b.summary)+'</p><p>구성: '+esc(b.contents)+'</p>'+
+      '<h2>'+(b.status==='자료집'?'엮은이 소개':'저자 소개')+'</h2>'+b.bios.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+
+      '<p><a class="listen" href="'+b.reader+'" aria-label="'+esc(b.title)+' 책 읽기">▶ 책 읽기</a></p>';
+    box.innerHTML=html;
+    var h=box.querySelector('h1'); h.setAttribute('tabindex','-1'); h.focus();
+  }).catch(function(){box.innerHTML='<p>책 정보를 불러오지 못했습니다. 새로고침해 주세요.</p>';});
+})();
+</script>
+</body>
+</html>
